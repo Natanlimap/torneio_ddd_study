@@ -21,4 +21,9 @@ class TorneioRepositoryImpl implements ITorneioRepository {
   Future<void> atualizar(Torneio torneio) async {
     await _db.update(torneio.id.value, (_) => torneio);
   }
+
+  @override
+  Future<void> excluir(String id) async {
+    await _db.delete(id);
+  }
 }

@@ -2,9 +2,12 @@ import '../shared/agreggate_root.dart';
 import '../shared/domain_exception.dart';
 import '../shared/unique_id.dart';
 import 'categoria.dart';
+import 'events/categoria_criada_event.dart';
+import 'events/torneio_criado_event.dart';
+import 'nome_torneio.dart';
 
 class Torneio extends AggregateRoot {
-  final String nome;
+  final NomeTorneio nome;
   final List<Categoria> categorias;
 
   Torneio({
@@ -14,21 +17,28 @@ class Torneio extends AggregateRoot {
   });
 
   factory Torneio.criar(String nome) {
-    if (nome.trim().length < 3) {
-      throw DomainException(
-          'O nome do torneio deve conter pelo menos 3 caracteres');
-    }
-    return Torneio(
+    final torneio = Torneio(
       categorias: [],
-      nome: nome,
+      nome: NomeTorneio(nome),
     );
+    torneio.addDomainEvent(TorneioCriadoEvent(
+      torneioId: torneio.id.value,
+      nomeTorneio: nome,
+    ));
+    return torneio;
   }
 
-  void criarCategoria({
+  Categoria criarCategoria({
     required String nome,
   }) {
-    final Categoria categoria = Categoria.create(nome: nome);
+    final Categoria categoria = Categoria(nome: nome);
     categorias.add(categoria);
+    addDomainEvent(CategoriaCriadaEvent(
+      torneioId: id.value,
+      categoriaId: categoria.id.value,
+      nomeCategoria: nome,
+    ));
+    return categoria;
   }
 
   void alterarInformacoesCategoria({
@@ -39,15 +49,6 @@ class Torneio extends AggregateRoot {
     int? pesoMinimo,
     int? pesoMaximo,
   }) {
-    if ((idadeMinima != null) != (idadeMaxima != null)) {
-      throw DomainException(
-          'idadeMinima e idadeMaxima devem ser informados juntos');
-    }
-    if ((pesoMinimo != null) != (pesoMaximo != null)) {
-      throw DomainException(
-          'pesoMinimo e pesoMaximo devem ser informados juntos');
-    }
-
     final Categoria categoria = categorias.firstWhere(
         (c) => c.id == UniqueId.fromString(categoriaId),
         orElse: () => throw DomainException('Categoria não encontrada'));

@@ -1,5 +1,7 @@
 import 'package:uuid/uuid.dart';
 
+import 'domain_exception.dart';
+
 class UniqueId {
   final String value;
 
@@ -11,7 +13,7 @@ class UniqueId {
 
   factory UniqueId.fromString(String id) {
     if (id.isEmpty) {
-      throw ArgumentError('UniqueId cannot be empty');
+      throw DomainException('UniqueId cannot be empty');
     }
     return UniqueId._internal(id);
   }
